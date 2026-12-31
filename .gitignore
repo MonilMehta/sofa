@@ -1,0 +1,10 @@
+# Signing key: keep private
+*.keystore
+*.jks
+# Build output
+build/
+*.apk
+*.idsig
+# Details of your own TV
+state/
+.DS_Store

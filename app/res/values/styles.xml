@@ -1,0 +1,6 @@
+<resources>
+  <style name="Home" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+    <item name="android:windowBackground">@drawable/room</item>
+    <item name="android:colorAccent">#FFFFFF</item>
+  </style>
+</resources>
