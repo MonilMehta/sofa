@@ -76,6 +76,7 @@ public class RemoteService extends Service {
         RemoteService s = live;
         if (s == null || s.adb == null) return "soon";
         String a = s.adb.state;
+        if (!a.equals("waiting") && Keys.ready()) return "on";
         return a.equals("off") && (s.soon || s.askAgain) ? "soon" : a;
     }
 
@@ -137,7 +138,7 @@ public class RemoteService extends Service {
                     new NotificationChannel("remote", "Phone remote", NotificationManager.IMPORTANCE_MIN));
             b = new Notification.Builder(this, "remote");
         } else b = new Notification.Builder(this);
-        startForeground(1, b.setSmallIcon(R.drawable.icon).setContentTitle("Phone remote is ready").build());
+        startForeground(1, b.setSmallIcon(R.drawable.notify).setContentTitle("Phone remote is ready").build());
         key = key(this);
         live = this;
         pool = new ThreadPoolExecutor(0, 24, 30, TimeUnit.SECONDS, new SynchronousQueue<Runnable>());
@@ -377,6 +378,7 @@ public class RemoteService extends Service {
             if (!adb.input((hold ? "l " : "k ") + code)) throw new Fail(500, "The TV ignored that button.");
             return;
         }
+        if (Keys.press(name)) return;
         AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
         int dir = name.equals("volup") ? AudioManager.ADJUST_RAISE : name.equals("voldown") ? AudioManager.ADJUST_LOWER
                 : name.equals("mute") ? AudioManager.ADJUST_TOGGLE_MUTE : 99;
@@ -384,6 +386,9 @@ public class RemoteService extends Service {
         else if (code >= 85 && code <= 90) {
             am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, code));
             am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, code));
+        } else if (Keys.ready() && !control().equals("waiting")) {
+            throw new Fail(503, name.equals("enter") || name.equals("delete") ? "Select a text box on the TV first."
+                    : "This button needs USB debugging turned on on the TV.");
         } else throw new Fail(503, !control().equals("off")
                 ? "Look at the TV and choose Always allow, then try again."
                 : "Turn on USB debugging in the TV's developer options to use this button.");
@@ -394,6 +399,10 @@ public class RemoteService extends Service {
         t = t == null ? "" : t.replaceAll("[\\r\\n]+", " ");
         int n = del != null && del.matches("\\d{1,3}") ? Integer.parseInt(del) : 0;
         if (t.isEmpty() && n == 0) return;
+        if ((adb == null || !adb.state.equals("on")) && Keys.ready()) {
+            if (!Keys.type(n, t)) throw new Fail(409, "Select a text box on the TV first. Passwords need the TV's own keyboard.");
+            return;
+        }
         if (adb == null || !adb.state.equals("on")) throw new Fail(503, !control().equals("off")
                 ? "Look at the TV and choose Always allow, then try again." : "Typing needs USB debugging turned on on the TV.");
         // Checked first, so a character the TV cannot take does not leave the text half changed.

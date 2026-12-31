@@ -1,6 +1,6 @@
-# Set up Sofa on a Mi TV
+# Set up Sofa on an Android TV or Google TV
 
-Sofa puts your favourite apps first on your Xiaomi Mi TV and turns your phone’s browser into a remote. You can try both **before changing what the Home button does**.
+Sofa puts your favourite apps first on your TV and turns your phone’s browser into a remote. You can try both **before changing what the Home button does**.
 
 There’s no prebuilt APK (Android installer). You’ll build one on a Mac. Once Sofa is running, the Mac can be off. Keep the project folder for updates and for [undoing changes](#restore-the-tv-and-remove-sofa).
 
@@ -8,7 +8,8 @@ There’s no prebuilt APK (Android installer). You’ll build one on a Mac. Once
 
 ## Before you start
 
-- Gather your **Mi TV running Android TV**, its physical remote, a Mac and a phone with a current browser. Sofa declares Android 6 (API 23) as its minimum. This setup also requires a TV that accepts Android Debug Bridge (ADB) connections over the network on port **5555**.
+- Sofa has been used on a Mi TV and tested on an Android emulator. **Other brands are not yet tested.** Fire TV is not covered.
+- Gather your **Android TV or Google TV**, its physical remote, a Mac and a phone with a current browser. Sofa declares Android 6 (API 23) as its minimum. Setup needs a TV that accepts Android Debug Bridge (ADB) connections over the network, through network debugging on port **5555** or Wireless debugging.
 - Join the **same trusted home Wi-Fi** on all three devices. Guest networks may block communication between them. Internet is needed for setup downloads, artwork and catalogue searches.
 - **Stremio is optional.** You need it enabled on the TV to open movies or shows from Sofa. The home screen, remote and search work independently.
 
@@ -19,6 +20,8 @@ There’s no prebuilt APK (Android installer). You’ll build one on a Mac. Once
 **Keep the QR code, link and shortcuts private.** The link contains the same access code for every phone. Anyone with the link who can reach the TV can control it. The remote uses [unencrypted HTTP](https://developer.android.com/privacy-and-security/risks/cleartext-communications) on port **8765**. Someone who can intercept that traffic could read the code and what you type. Use the TV’s own keyboard for passwords.
 
 You can switch debugging off after installation. The home screen and phone page stay available.
+
+**Android 13 or newer:** `install` offers to turn on Sofa’s accessibility service. With it, arrows, OK, Back and typing work with debugging off. Android also lets such a service read what is on screen. Power, input and number keys still need debugging, and holding OK does not work without it.
 
 | With debugging off | With debugging authorised and on |
 | --- | --- |
@@ -62,11 +65,13 @@ You can switch debugging off after installation. The home screen and phone page 
 
 1. Using the physical remote, open **Settings → Device Preferences → About**. Select **Build** and press **OK** seven times to reveal Developer options. Menu labels vary.
 2. Go back to **Device Preferences → Developer options**. Turn on **USB debugging** and, if listed, **Network debugging** or **ADB debugging**.
-3. Open **Settings → Network** and note the TV’s current IPv4 address (four numbers separated by dots). If possible, reserve this address for the TV in your router’s settings. Both phone shortcuts and undo records depend on it.
+3. Open **Settings → Network** and note the TV’s current IPv4 address (four numbers separated by dots). If possible, reserve this address for the TV in your router’s settings. Phone shortcuts depend on it.
 
 ## 3. Connect and install
 
 In the same Terminal window, replace `TV_IP` with the TV’s address. Leave off the port. The script adds `5555`.
+
+If the TV only offers **Wireless debugging**, choose **Pair device with pairing code** there and run `adb pair ADDRESS:PORT` with what it shows. Then pass the address **and port** from the main Wireless debugging screen to `./tv.sh connect`. That port changes after a restart. Sofa’s own debugging connection uses port 5555, so on such a TV rely on the accessibility service.
 
 ```sh
 ./tv.sh connect TV_IP
@@ -118,7 +123,7 @@ The phone sends searches to Stremio’s online Cinemeta catalogue. The TV fetche
 
 Try Sofa first. Run these commands on the connected Mac. Press Return at a `[y/N]` prompt to decline.
 
-- **Make Sofa the default.** Run `./tv.sh home`. Press Home on the physical remote when asked. If Sofa appears, answer **n**. If the old home appears, answer **y** to review which home apps to disable. Only agree if Sofa works and you recognise the old launcher. The script tries to re-enable recorded launchers if the switch fails. Test Home again.
+- **Make Sofa the default.** Run `./tv.sh home`. Press Home on the physical remote when asked. If Sofa appears, answer **n**. If the old home appears, answer **y** to review which home apps to disable. Only agree if Sofa works and you recognise the old launcher. The script also offers the home screen your TV was using, whatever its make. On Google TV, turning its home screen off can stop a remote’s YouTube button working. The script tries to re-enable recorded launchers if the switch fails. Test Home again.
 - **Disable selected packages.** Run `./tv.sh clean`. It asks about individual recommendation, tracking and related packages, then offers to review optional apps. Choose **y** only for items you want off. This can remove features you use and won’t block all ads. It disables packages for the main TV user.
 
 When you’re done with the Mac, run `adb disconnect TV_IP:5555` with the TV’s address. This closes the Mac’s connection. The TV’s debugging setting and Sofa’s own connection are separate.
@@ -131,10 +136,10 @@ Copy your original `sofa.keystore` and `state/` into the new source folder. Repe
 
 **Restore and test the original home screen before uninstalling Sofa.** Otherwise you could leave the TV with no working home screen.
 
-1. Use the original project folder with its `state/` records. Check that the TV still has the address you used to make changes. If it changed, see [troubleshooting](#troubleshooting) first. Turn debugging back on if needed and repeat `./tv.sh connect TV_IP` with the TV’s address.
-2. Run `./tv.sh undo`. It tries to re-enable packages recorded for that address and restore the saved home screen. Retry if it reports failures. Check **Settings → Apps** (including system apps) for anything still disabled.
+1. Use the original project folder with its `state/` records. Turn debugging back on if needed and repeat `./tv.sh connect TV_IP` with the TV’s address.
+2. Run `./tv.sh undo`. It tries to re-enable the packages recorded for this TV, restore the saved home screen and turn off Sofa’s accessibility service. Retry if it reports failures. Check **Settings → Apps** (including system apps) for anything still disabled.
 3. **Even if Terminal reports success, press Home on the physical remote.** If Sofa still opens, keep it installed. Re-enable the original home app in Settings and select it as the default Home app if offered. Only continue once Home reliably opens the original screen.
-4. To keep Sofa as a regular app, stop here. To remove it, use **Settings → Apps → Sofa → Uninstall**. Remove Stremio separately if you added it and no longer want it. `undo` leaves both apps installed and doesn’t reverse Sofa’s permission or idle exemption.
+4. To keep Sofa as a regular app, stop here. To remove it, use **Settings → Apps → Sofa → Uninstall**. Remove Stremio separately if you added it and no longer want it. `undo` leaves both apps installed and doesn’t reverse Sofa’s permission to appear over other apps or its idle exemption.
 5. Turn off network and USB debugging. If you want the TV to forget all previously trusted computers, use **Revoke USB debugging authorisations** if available.
 6. Remove any router reservation you added. Delete phone shortcuts, bookmarks, history entries and site data for the TV address. On the Mac, close Terminal to drop the temporary settings. After verifying the restore, you can discard the ZIP and project folder if you no longer need the signing key or records.
 
@@ -146,9 +151,8 @@ Copy your original `sofa.keystore` and `state/` into the new source folder. Repe
 | Missing `adb`, `android.jar`, build tools or Java errors | Recheck the three SDK packages and repeat the Terminal exports. The build picks the highest numbered platform and latest non-RC Build-Tools it finds. |
 | Connection refused or timed out | Wake the TV, check the current address and debugging switches, then retry and watch for the Mac approval. A wireless pairing screen alone doesn’t guarantee port 5555 is available. Sofa doesn’t implement that pairing flow. |
 | QR link or saved icon won’t open | Check Wi-Fi, guest isolation and browser access to the local network. Open **Phone remote** and scan again. If the address changed, replace the old shortcut. |
-| Address changed before undo | Records in `state/` are named by address and port. Reconnecting at a new address starts a different record. Restore the original address with a router reservation if available and unused, then reconnect. Otherwise use the old `disabled-` and `home-` files as a checklist in TV settings. Never apply another TV’s records. |
-| Volume works but arrows don’t | Check debugging. On **Watch**, tap **Ask again on the TV** if shown, or select **Ask again** on the TV. If there’s no prompt, restart the TV and reopen Sofa. |
-| Typing stops after Enter | Reload the remote, reselect the TV field and reopen **Type**. Use the TV keyboard if needed. |
+| The TV’s address changed | Connect again at the new address. Undo records follow the TV, not its address. If `undo` asks about older records, say yes only if they were made on this TV. |
+| Volume works but arrows don’t | Check debugging, or on Android 13 or newer run `./tv.sh install` again and accept the accessibility service. On **Watch**, tap **Ask again on the TV** if shown, or select **Ask again** on the TV. If there’s no prompt, restart the TV and reopen Sofa. |
 | Plain background, missing Watch button or no results | Check internet on the TV and phone. The TV’s **Watch** button also needs Stremio enabled. Try fewer search words or **Search on the TV instead** if offered. |
 | An update fails with a signing error | Restore the original `sofa.keystore` and rebuild. If it’s lost, follow the safe removal steps before a fresh install. |
 | Someone has the remote link | Clearing a shortcut doesn’t revoke access. In TV app settings, clear Sofa’s app data, then reopen it and reconnect trusted phones. This resets favourites and setup too. |

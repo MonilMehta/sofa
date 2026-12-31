@@ -382,6 +382,7 @@ try { mode(localStorage.touch ? 'touch' : 'pad'); } catch { mode('pad'); }
 const box = $('#text');
 let there = '', busy;
 function sync() {
+  if (!busy && box.value === there) return true;
   return busy ||= (async () => {
     try {
       while (box.value !== there) {
