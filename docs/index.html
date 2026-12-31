@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sofa — A Xiaomi Mi TV home screen and phone remote</title>
+  <meta name="description" content="Put your favourite apps first on your Mi TV, search for movies and use your phone as the remote over home Wi-Fi.">
+  <meta name="theme-color" content="#171411">
+  <meta property="og:title" content="Sofa — A home screen for movie nights">
+  <meta property="og:description" content="A Xiaomi Mi TV home screen with movie search and a remote in your phone’s browser.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="images/tv-home.png">
+  <link rel="icon" href="images/icon.png">
+  <style>
+    :root {
+      --room: #171411;
+      --cream: #f6eddd;
+      --mustard: #ffb627;
+      --muted: #d2c6b6;
+      --serif: Georgia, "Times New Roman", serif;
+    }
+    * { box-sizing: border-box }
+    body, h1, h2, p, dl, dd { margin: 0 }
+    body { background: var(--room); color: var(--cream); font: 1rem/1.55 system-ui, sans-serif }
+    img { display: block; max-width: 100%; height: auto }
+    a { color: inherit; text-underline-offset: .3em }
+    a:focus-visible { outline: 3px solid currentColor; outline-offset: 5px }
+    .wrap { width: min(1140px, 88%); margin-inline: auto }
+    .skip { position: absolute; top: -5rem; padding: .75rem; background: var(--room); z-index: 1 }
+    .skip:focus { top: 8px; left: 8px }
+    header, nav, .brand, .btn, .foot { display: flex; align-items: center }
+    header, .foot { justify-content: space-between }
+    header { min-height: 5rem }
+    nav { gap: clamp(1rem, 3vw, 2.5rem) }
+    nav a, .foot a { padding: .8rem 0; font-size: .95rem; font-weight: 500; text-decoration: none }
+    nav a:hover, .foot a:hover { color: var(--mustard); text-decoration: underline }
+    .brand { gap: .5rem; font: bold 2rem/1 var(--serif); letter-spacing: -.05em }
+    .brand img { width: 2.75rem; border-radius: 28% }
+    .btn {
+      display: inline-flex; justify-content: center; gap: 1rem; padding: .85rem 1.5rem;
+      border-radius: 2rem; background: var(--mustard); color: var(--room);
+      font-weight: 650; text-decoration: none; transition: background .15s, transform .15s;
+    }
+    .btn::after { content: "→"; font-size: 1.35rem; line-height: 1 }
+    .btn:focus-visible { outline-color: var(--cream) }
+    .btn:hover { background: #ffca60; transform: translateY(-2px) }
+    .btn:active { transform: scale(.98) }
+    h1, h2 { font: 400 clamp(3rem, 5.75vw, 5.1rem)/1.04 var(--serif); letter-spacing: -.04em; text-wrap: balance }
+    em { color: var(--mustard) }
+    p { text-wrap: pretty }
+    .hero {
+      text-align: center; overflow: hidden;
+      background: radial-gradient(ellipse 68% 64% at 50% 85%, #91491f 0%, #452615 48%, transparent 100%);
+    }
+    .hero .wrap {
+      display: grid; grid-template-rows: 1fr auto; align-items: center;
+      min-height: min(100svh - 5rem, 66rem); gap: clamp(2rem, 4.5vh, 4rem); padding-top: 1rem;
+    }
+    .hero p { max-width: 52ch; color: var(--muted); margin: 1rem auto 1.5rem; font-size: clamp(1.06rem, 1.5vw, 1.25rem); text-wrap: balance }
+    .stage {
+      position: relative; isolation: isolate; width: min(100%, clamp(40rem, 140svh - 24rem, 980px));
+      margin-inline: auto; padding-bottom: 3.5rem;
+    }
+    /* A low shelf under the two screens. */
+    .stage::before {
+      content: ""; position: absolute; inset: auto -50vw 0; height: 2.5rem; z-index: -1;
+      background: radial-gradient(ellipse at 50% 0, #a86437, transparent 57%),
+                  linear-gradient(#62391f, #321c10 55%, #1b100b 58%, #291a12);
+    }
+    .tv {
+      position: relative; width: 86%; margin-left: 2%; padding: .65% .65% 1%;
+      background: #0a0908; border-radius: 1.5% / 2.5%;
+      box-shadow: 0 0 0 1px #8c7761, 0 1rem 2rem #10090388, 0 0 6rem #ff9b3238;
+    }
+    .tv::before, .tv::after {
+      content: ""; position: absolute; top: 99%; width: 2.2%; height: 2rem; z-index: -1;
+      background: linear-gradient(90deg, #090807, #39332e); transform: skew(-32deg);
+    }
+    .tv::before { left: 13% }
+    .tv::after { right: 13%; transform: skew(32deg) }
+    .phone {
+      width: 100%; border: clamp(4px, .55vw, 8px) solid #0b0a09; border-radius: 13% / 6%;
+      box-shadow: 0 0 0 1px #817a72, 0 0 0 3px #292622, 0 18px 32px #27150540;
+    }
+    .stage .phone { position: absolute; width: 19%; right: 1%; bottom: 1.25rem; box-shadow: 0 0 0 2px #726a60, -12px 12px 26px #0b0604a8 }
+    .remote { background: var(--cream); color: var(--room) }
+    .split {
+      display: grid; grid-template-columns: 1fr 1.1fr; align-items: center;
+      gap: 8%; padding-block: clamp(4rem, 9vw, 8rem);
+    }
+    h2 { font-size: clamp(2.6rem, 4.6vw, 4.25rem) }
+    .remote em { color: #965018 }
+    .remote p, dd { color: #554c43; margin-top: .4rem }
+    .remote p, .setup p { font-size: 1.12rem; margin-top: 1.25rem }
+    dl { margin-top: 2rem }
+    dt { font-weight: 650; padding-top: 1rem; margin-top: 1rem; border-top: 1px solid #31200f30 }
+    .screens { display: grid; grid-template-columns: 1fr 1fr; gap: 6% }
+    .setup p { max-width: 44ch; color: var(--muted) }
+    .setup .btn { margin-top: 1.6rem }
+    .foot { border-top: 1px solid #fff2; gap: 1rem; padding-block: 1.5rem; color: var(--muted); font-size: .875rem }
+    .foot a { white-space: nowrap }
+    @media (max-width: 850px) {
+      .split { grid-template-columns: 1fr; gap: 2.5rem; max-width: 36rem }
+      .setup { gap: 1rem }
+      .setup p:first-child { margin-top: 0 }
+      h1 { font-size: clamp(3rem, 9vw, 5rem) }
+      .stage { padding-bottom: 3.25rem }
+      .tv::before, .tv::after { height: 1.4rem }
+      .hero p { max-width: 42ch }
+    }
+    @media (max-width: 600px) {
+      header { min-height: 4.25rem }
+      .brand { font-size: 1.7rem; gap: .25rem }
+      .brand img { width: 2.25rem }
+      nav a { font-size: .875rem }
+      nav a[href="#setup"] { display: none }
+      h1 { font-size: clamp(2.5rem, 12vw, 4rem) }
+      .hero .wrap { padding-top: 2rem; min-height: min(100svh - 4.25rem, 52rem) }
+      .hero p { max-width: 32ch }
+      .stage { padding-bottom: 5.5rem }
+      .stage::before { height: 5rem }
+      .tv { width: 97%; margin-left: 0; padding: 1% 1% 1.5% }
+      .stage .phone { width: 27%; right: 0; bottom: 1.8rem }
+      .foot { flex-direction: column; align-items: start; gap: 0 }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .stage { animation: settle .8s ease-out }
+      @keyframes settle { from { transform: translateY(8px) } }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .btn { transition: none }
+      .btn:hover, .btn:active { transform: none }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <a class="skip" href="#top">Skip to content</a>
+    <span class="brand"><img src="images/icon.png" width="512" height="512" alt="">Sofa</span>
+    <nav aria-label="Main">
+      <a href="#remote">Phone remote</a>
+      <a href="#setup">Setup</a>
+      <a href="https://github.com/MonilMehta/sofa">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <main id="top">
+    <section class="hero">
+      <div class="wrap">
+        <div>
+          <h1>A home screen for <em>movie nights.</em></h1>
+          <p>Sofa puts your favourite apps first on your Xiaomi Mi TV. Search for movies and control the TV from your phone over Wi-Fi.</p>
+          <a class="btn" href="https://github.com/MonilMehta/sofa/blob/main/docs/GUIDE.md">Read the setup guide</a>
+        </div>
+        <div class="stage">
+          <div class="tv">
+            <img src="images/tv-home.png" width="1280" height="720" alt="Sofa on a Mi TV with movie artwork above a dock of five apps">
+          </div>
+          <img class="phone" src="images/phone-remote-numbers.jpg" width="692" height="1498" alt="Phone remote with the number pad, volume and playback controls">
+        </div>
+      </div>
+    </section>
+    <section class="remote" id="remote">
+      <div class="wrap split">
+        <div>
+          <h2>Your phone is <em>the remote.</em></h2>
+          <p>Scan the QR code on the TV to open the remote in a browser on any phone sharing your Wi-Fi. Save it to your home screen for next time.</p>
+          <dl>
+            <dt>Watch</dt>
+            <dd>Pick a movie or episode on your phone to open it in Stremio on the TV. Playback depends on your add-ons.</dd>
+            <dt>Remote</dt>
+            <dd>Swipe to move, tap to choose or use the arrows. Select a text box on the TV and type with your phone’s keyboard.</dd>
+            <dt>Apps</dt>
+            <dd>Tap an app to open it on the TV. Star your favourites to put them first in the five-app dock.</dd>
+          </dl>
+        </div>
+        <div class="screens">
+          <img class="phone" src="images/phone-watch.jpg" width="692" height="1498" alt="Watch tab with title search, recently opened shows and popular movies">
+          <img class="phone" src="images/phone-remote-type.jpg" width="692" height="1498" alt="Type mode with a text field and Delete, Clear and Enter buttons">
+        </div>
+      </div>
+    </section>
+    <section id="setup" class="wrap split setup">
+      <h2>Set up Sofa <em>on your TV.</em></h2>
+      <div>
+        <p>There’s no prebuilt APK. You build Sofa from source on a Mac with the Android SDK and a JDK. After setup, the TV runs the remote and the Mac can be off.</p>
+        <p>Full controls need network debugging left on. Use a trusted home network and keep the remote link private.</p>
+        <a class="btn" href="https://github.com/MonilMehta/sofa/blob/main/docs/GUIDE.md">Read the setup guide</a>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap foot">
+    <p>Sofa is an independent project, unaffiliated with Xiaomi, Google or Stremio.</p>
+    <a href="https://github.com/MonilMehta/sofa">Source on GitHub <span aria-hidden="true">↗</span></a>
+  </footer>
+</body>
+</html>

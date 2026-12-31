@@ -1,5 +1,7 @@
 # Sofa
 
+[Guide](docs/GUIDE.md) · [Website](docs/index.html)
+
 A clean home screen for the Mi TV that also turns any phone into its remote, with movie search.
 Everything runs on the TV. No computer has to stay on.
 
