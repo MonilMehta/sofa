@@ -1,6 +1,6 @@
 # Sofa
 
-[Guide](docs/GUIDE.md) · [Website](docs/index.html)
+[Guide](docs/GUIDE.md) · [Website](https://sofa-seven-sigma.vercel.app)
 
 A clean home screen for Android TV and Google TV that also turns any phone into its remote, with movie search.
 Everything runs on the TV. No computer has to stay on.

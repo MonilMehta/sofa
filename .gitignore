@@ -8,3 +8,4 @@ build/
 # Details of your own TV
 state/
 .DS_Store
+.vercel
